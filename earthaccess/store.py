@@ -114,7 +114,7 @@ def _optimal_fsspec_block_size(file_size: int) -> int:
     Note: we could even be smarter if we know the chunk sizes of the variables
     we need to cache, e.g. using the `dmrpp` file and the `wellknownparts` cache type.
 
-    Uses `blockcache` for all files with block sizes adjusted by file size:
+    Block sizes are adjusted by file size:
 
     - <100MB:         4MB
     - >=100MB, <1GB:  8MB
@@ -494,7 +494,8 @@ class Store:
             pqdm_kwargs: Additional keyword arguments to pass to pqdm, a parallel processing library.
                 See pqdm documentation for available options. Default is to use immediate exception behavior.
             open_kwargs: Additional keyword arguments to pass to `fsspec.open`, such as `cache_type` and `block_size`.
-                Defaults to using `blockcache` with a block size determined by the file size (4 to 16MB).
+                Defaults to the `background` cache type (a block cache that also fetches the next block in the
+                background) with a block size determined by the file size (4 to 16MB).
 
         Returns:
             A list of "file pointers" to remote (i.e. `s3://` or `https://`) files.
