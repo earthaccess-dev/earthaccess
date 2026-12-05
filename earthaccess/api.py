@@ -499,7 +499,8 @@ def open(  # noqa: A001, PLR0913
             See pqdm documentation for available options. Default is to use immediate exception behavior
             and the number of jobs specified by the `threads` parameter.
         open_kwargs: Additional keyword arguments to pass to `fsspec.open`, such as `cache_type` and `block_size`.
-            Defaults to using `blockcache` with a block size determined by the file size (4 to 16MB).
+            Defaults to the `background` cache type (a block cache that also fetches the next block in the
+            background) with a block size determined by the file size (4 to 16MB).
 
     Returns:
         A list of "file pointers" to remote (i.e. s3 or https) files.
