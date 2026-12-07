@@ -9,7 +9,7 @@ import shutil
 from collections.abc import Mapping
 from netrc import NetrcParseError
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal, get_args
 from urllib.parse import urlparse
 
 if TYPE_CHECKING:
@@ -32,6 +32,9 @@ except importlib.metadata.PackageNotFoundError:
 
 
 logger = logging.getLogger(__name__)
+
+AuthStrategy = Literal["interactive", "netrc", "environment"]
+"""Login strategies that `Auth.login` accepts."""
 
 
 def netrc_path() -> Path:
@@ -110,7 +113,7 @@ class Auth:
 
     def login(
         self,
-        strategy: str = "netrc",
+        strategy: AuthStrategy = "netrc",
         persist: bool = False,  # noqa: FBT001, FBT002
         system: System | None = None,
     ) -> Any:
@@ -134,9 +137,15 @@ class Auth:
             An instance of Auth.
 
         Raises:
+            ValueError: If `strategy` is not one of the supported strategies.
             LoginAttemptFailure: If the NASA Earthdata Login service rejects
                 credentials.
         """
+        if strategy not in get_args(AuthStrategy):
+            expected = ", ".join(map(repr, get_args(AuthStrategy)))
+            msg = f"Unknown login strategy {strategy!r}; expected one of {expected}."
+            raise ValueError(msg)
+
         if system is not None:
             self._set_earthdata_system(system)
 
