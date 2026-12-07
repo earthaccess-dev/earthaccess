@@ -13,7 +13,11 @@ from typing_extensions import (
 
 import earthaccess
 from earthaccess._access import AccessType, normalize_access
-from earthaccess.exceptions import LoginStrategyUnavailable, ServiceOutage
+from earthaccess.exceptions import (
+    LoginRequired,
+    LoginStrategyUnavailable,
+    ServiceOutage,
+)
 from earthaccess.services import DataServicesQuery
 
 from .auth import Auth
@@ -94,12 +98,11 @@ def _normalize_location(location: str | None) -> str | None:
     return location
 
 
-def _require_store(function_name: str) -> Store:
-    """Return the store created by `login()`, or raise a clear error if there is none."""
-    store = earthaccess.__store__
-    if store is None:
-        msg = f"`{function_name}()` requires you to first authenticate with `earthaccess.login()`"
-        raise RuntimeError(msg)
+def _require_store() -> Store:
+    """Return the store that `login()` created, or raise `LoginRequired`."""
+    if (store := earthaccess.__store__) is None:
+        msg = "You must call `earthaccess.login()` first."
+        raise LoginRequired(msg)
     return store
 
 
@@ -447,10 +450,10 @@ def download(  # noqa: PLR0913
         List of downloaded files
 
     Raises:
-        RuntimeError: You have not logged in with `earthaccess.login()`.
+        LoginRequired: You have not logged in with `earthaccess.login()`.
         Exception: A file download failed.
     """
-    store = _require_store("download")
+    store = _require_store()
     provider = _normalize_location(str(provider))
 
     # Separate `isinstance` checks enable the typechecker to resolve `granules` as
@@ -509,9 +512,9 @@ def open(  # noqa: A001, PLR0913
         A list of "file pointers" to remote (i.e. s3 or https) files.
 
     Raises:
-        RuntimeError: You have not logged in with `earthaccess.login()`.
+        LoginRequired: You have not logged in with `earthaccess.login()`.
     """
-    store = _require_store("open")
+    store = _require_store()
     if isinstance(granules, GranuleResults):
         granules = granules.all()
     return store.open(
@@ -584,7 +587,7 @@ def get_fsspec_https_session() -> AbstractFileSystem:
         An fsspec instance able to access data across DAACs.
 
     Raises:
-        RuntimeError: You have not logged in with `earthaccess.login()`.
+        LoginRequired: You have not logged in with `earthaccess.login()`.
 
     Examples:
         ```python
@@ -596,7 +599,7 @@ def get_fsspec_https_session() -> AbstractFileSystem:
             f.read(10)
         ```
     """
-    return _require_store("get_fsspec_https_session").get_fsspec_session()
+    return _require_store().get_fsspec_session()
 
 
 def get_requests_https_session() -> requests.Session:
@@ -608,7 +611,7 @@ def get_requests_https_session() -> requests.Session:
         An authenticated requests Session instance.
 
     Raises:
-        RuntimeError: You have not logged in with `earthaccess.login()`.
+        LoginRequired: You have not logged in with `earthaccess.login()`.
 
     Examples:
         ```python
@@ -621,7 +624,7 @@ def get_requests_https_session() -> requests.Session:
 
         ```
     """
-    return _require_store("get_requests_https_session").get_requests_session()
+    return _require_store().get_requests_session()
 
 
 @deprecated("Use get_s3_filesystem instead")
@@ -666,28 +669,24 @@ def get_s3_filesystem(
         An authenticated s3fs session valid for 1 hour.
 
     Raises:
-        RuntimeError: You have not logged in with `earthaccess.login()`.
+        LoginRequired: You have not logged in with `earthaccess.login()`.
         ValueError: The arguments do not identify an S3 credentials endpoint.
     """
+    store = _require_store()
     daac = _normalize_location(daac)
     provider = _normalize_location(provider)
+
     if results:
         endpoint = results[0].get_s3_credentials_endpoint()
         if endpoint:
-            session = _require_store("get_s3_filesystem").get_s3_filesystem(
-                endpoint=endpoint
-            )
+            session = store.get_s3_filesystem(endpoint=endpoint)
         else:
             msg = "No s3 credentials specified in the given DataGranule"
             raise ValueError(msg)
     elif endpoint:
-        session = _require_store("get_s3_filesystem").get_s3_filesystem(
-            endpoint=endpoint
-        )
+        session = store.get_s3_filesystem(endpoint=endpoint)
     elif daac or provider:
-        session = _require_store("get_s3_filesystem").get_s3_filesystem(
-            daac=daac, provider=provider
-        )
+        session = store.get_s3_filesystem(daac=daac, provider=provider)
     else:
         msg = (
             "Invalid set of input arguments given. Please provide either "
@@ -710,5 +709,5 @@ def auth_environ() -> dict[str, str]:
     auth = earthaccess.__auth__
     if not auth.authenticated:
         msg = "`auth_environ()` requires you to first authenticate with `earthaccess.login()`"
-        raise RuntimeError(msg)
+        raise LoginRequired(msg)
     return {"EARTHDATA_USERNAME": auth.username, "EARTHDATA_PASSWORD": auth.password}

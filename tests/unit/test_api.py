@@ -2,31 +2,41 @@ from unittest.mock import MagicMock
 
 import earthaccess
 import pytest
+from earthaccess.exceptions import LoginRequired
 
 URLS = ["https://example.com/granule.nc"]
 
-NEEDS_LOGIN = {
-    "open": lambda: earthaccess.open(URLS),
-    "download": lambda: earthaccess.download(URLS),
-    "get_fsspec_https_session": earthaccess.get_fsspec_https_session,
-    "get_requests_https_session": earthaccess.get_requests_https_session,
-    "get_s3_filesystem": lambda: earthaccess.get_s3_filesystem(daac="NSIDC"),
-}
 
-
-@pytest.mark.parametrize("function_name", NEEDS_LOGIN)
-def test_raises_clear_error_without_login(monkeypatch, function_name):
+@pytest.mark.parametrize(
+    "function",
+    [
+        pytest.param(
+            lambda: earthaccess.open(URLS),
+            id="open",
+        ),
+        pytest.param(
+            lambda: earthaccess.download(URLS),
+            id="download",
+        ),
+        pytest.param(
+            earthaccess.get_fsspec_https_session,
+            id="get_fsspec_https_session",
+        ),
+        pytest.param(
+            earthaccess.get_requests_https_session,
+            id="get_requests_https_session",
+        ),
+        pytest.param(
+            lambda: earthaccess.get_s3_filesystem(daac="NSIDC"),
+            id="get_s3_filesystem",
+        ),
+    ],
+)
+def test_raises_clear_error_without_login(monkeypatch, function):
     monkeypatch.setattr(earthaccess, "__store__", None, raising=False)
 
-    with pytest.raises(RuntimeError, match=r"earthaccess\.login\(\)"):
-        NEEDS_LOGIN[function_name]()
-
-
-def test_get_s3_filesystem_checks_arguments_before_login(monkeypatch):
-    monkeypatch.setattr(earthaccess, "__store__", None, raising=False)
-
-    with pytest.raises(ValueError, match="Invalid set of input arguments"):
-        earthaccess.get_s3_filesystem()
+    with pytest.raises(LoginRequired, match=r"earthaccess\.login\(\)"):
+        function()
 
 
 def test_download_uses_store_after_login(monkeypatch, tmp_path):

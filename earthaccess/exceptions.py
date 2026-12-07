@@ -23,6 +23,10 @@ class LoginAttemptFailure(Exception):  # noqa: N818
     """
 
 
+class LoginRequired(RuntimeError):  # noqa: N818
+    """An operation that needs Earthdata Login ran before `earthaccess.login()`."""
+
+
 class DownloadFailure(Exception):  # noqa: N818
     """The download attempt failed.
 
