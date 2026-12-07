@@ -7,6 +7,20 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+
+- `open()`, `get_fsspec_https_session()`, `get_requests_https_session()`, and
+  `get_s3_filesystem()` now raise `earthaccess.exceptions.LoginRequired` when
+  you have not called `earthaccess.login()`, instead of an unclear
+  `AttributeError`. `download()` raises it too, instead of logging an error and
+  returning an empty list, and no longer hides other `AttributeError`s raised
+  while downloading. `auth_environ()` raises `LoginRequired` as well, in place
+  of the `RuntimeError` it raised before; `LoginRequired` subclasses
+  `RuntimeError`, so existing `except RuntimeError` clauses still catch it.
+  ([#1274](https://github.com/earthaccess-dev/earthaccess/issues/1274),
+  [#1514](https://github.com/earthaccess-dev/earthaccess/pull/1514))
+  ([@Marrrco7](https://github.com/Marrrco7))
+
 ## [v1.0.0] - 2026-11-24
 
 ### Breaking changes

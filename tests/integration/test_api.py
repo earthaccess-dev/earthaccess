@@ -8,7 +8,7 @@ from unittest.mock import patch
 import earthaccess
 import pytest
 import responses
-from earthaccess.exceptions import ServiceOutage
+from earthaccess.exceptions import LoginRequired, ServiceOutage
 from earthaccess.system import PROD, UAT
 
 logger = logging.getLogger(__name__)
@@ -334,5 +334,5 @@ def test_auth_environ_raises(monkeypatch):
 
     # Ensure `earthaccess.auth_environ()` raises an informative error
     # when not authenticated
-    with pytest.raises(RuntimeError, match="authenticate"):
+    with pytest.raises(LoginRequired, match="authenticate"):
         earthaccess.auth_environ()
