@@ -100,254 +100,181 @@ affiliations:
  - name: "GESTAR II, University of Maryland Baltimore County, Baltimore, MD, USA"
    index: 14
    ror: 02qskvh78
-date: 30 October 2026
+date: 8 December 2026
 bibliography: paper.bib
 ---
 
 # Summary
 
 `earthaccess` is an open-source Python library that simplifies discovery,
-authentication, and access of NASA Earth science data. NASA's Earth Science Data and Information System (ESDIS) Project
-distributes over 100 petabytes of data across 11
-Distributed Active Archive Centers (DAACs) [@nasa_earthdata; @nasa_esds_data_metrics], encompassing satellite
-imagery, climate records, atmospheric measurements, and other geospatial datasets
-critical to Earth science research. Accessing these data programmatically has
-historically required researchers to navigate multiple authentication systems,
-understand provider-specific APIs and protocols, and write substantial boilerplate code
--- challenges that particularly deter researchers without deep software engineering
-experience.
-
-`earthaccess` provides a unified, high-level Python interface that simplifies this workflow
-to just a few lines of code. The library handles authentication with NASA's Earthdata
-Login (EDL) service [@nasa_edl], queries to NASA's Common Metadata Repository (CMR)
-[@nasa_cmr] for data discovery, and data retrieval through a single interface
-covering both HTTPS download and direct Amazon Web Services (AWS) S3 access. `earthaccess` also supports streaming data directly into
-analysis-ready formats using `fsspec` [@fsspec] and constructing virtual Zarr stores
-from archival formats (e.g., HDF5 and NetCDF4) using DMR++ metadata [@dmrpp] (powered by
-`VirtualiZarr` [@virtualizarr] and `kerchunk` [@kerchunk]), enabling drastic
-improvements in access performance.
+authentication, and access of NASA Earth science data. NASA's Earth Science Data and
+Information System Project distributes over 100 petabytes of satellite imagery, climate
+records, atmospheric measurements, and other geospatial data across 11 Distributed
+Active Archive Centers (DAACs) [@nasa_earthdata; @nasa_esds_data_metrics]. With a few
+lines of code, `earthaccess` authenticates with NASA's Earthdata Login (EDL)
+[@nasa_edl], searches NASA's Common Metadata Repository (CMR) [@nasa_cmr], and retrieves
+data by HTTPS download or direct Amazon Web Services (AWS) S3 access. It can also stream
+files into analysis libraries using `fsspec` [@fsspec] and construct virtual Zarr stores
+from archival HDF5 and NetCDF4 files using DMR++ metadata [@dmrpp], `VirtualiZarr`
+[@virtualizarr], and `kerchunk` [@kerchunk].
 
 
 # Statement of need
 
-NASA's Earth science data archive is one of the largest and most diverse collections of
-Earth observation data in the world, used by over 14 million researchers, educators,
-and decision-makers globally [@nasa_esds_data_metrics]. However, the complexity of the
-underlying data infrastructure presents a significant barrier to scientific
-productivity. A typical data access workflow requires a researcher to: (1) search the
-CMR API to discover relevant datasets and products; (2) parse the returned metadata to
-identify specific granules and extract the appropriate access URLs; (3) authenticate
-with NASA Earthdata Login while maintaining authenticated sessions that handle
-cross-domain redirects; (4) obtain and periodically renew temporary AWS S3 credentials
-when computing in the same AWS region as the data; and (5) retrieve the data by
-downloading it over HTTPS, streaming it
-directly from S3, or passing the information into a third-party package for
-customization services. Researchers must know enough about the technical implementation
-of multiple unique APIs to perform these steps accurately, each of which introduces
-opportunities for error. DAAC-specific configurations and NASA's migration of data to
-the Earthdata Cloud compound the challenge.
+NASA's Earth science data serve over 14 million researchers, educators, and
+decision-makers [@nasa_esds_data_metrics], but the complexity of the underlying data
+infrastructure presents a significant barrier to scientific productivity. A typical
+workflow requires: (1) searching the CMR API for relevant datasets; (2) parsing the
+returned metadata for granule access URLs; (3) authenticating with Earthdata Login while
+maintaining authenticated sessions that handle cross-domain redirects; (4) obtaining and
+renewing temporary AWS S3 credentials when computing in the same AWS region as the data;
+and (5) downloading the data over HTTPS, streaming it from S3, or passing it to a
+third-party package for customization services. Each step requires knowledge of a
+different API and invites error, and DAAC-specific configurations compound the
+challenge.
 
-NASA's Earthdata Cloud introduced a novel source of complexity for most researchers, who
-must now choose between two access paradigms: downloading data over the public internet, and direct S3 access from within the same AWS region (`us-west-2`), which offers higher throughput and avoids data egress costs. Both paradigms use HTTP; they differ in how requests are routed and billed, and both may even occur within a single analysis workflow. During
-workshops organized by NASA Openscapes [@nasa_openscapes; @lowndes2019], the need for
-simpler tools became evident. Meanwhile, developers supporting these communities were writing the same access code across many applications and repairing each copy whenever CMR changed.
+NASA's Earthdata Cloud added a choice between downloading over the public internet and
+direct S3 access from within the same AWS region (`us-west-2`), which offers higher
+throughput and avoids egress costs. Both use HTTP, differing in how requests are routed
+and billed, and may be mixed in one workflow. NASA Openscapes workshops
+[@nasa_openscapes; @lowndes2019] made the need for simpler tools evident, while
+developers supporting these communities were writing the same access code across many
+applications and repairing each copy whenever CMR changed. `earthaccess`, a community
+project, addresses this gap with a uniform interface regardless of where data are
+stored, handling authentication, credentials, and tokens behind the scenes.
 
-`earthaccess` is a community project that was created to
-address this gap: it provides a uniform interface for access to NASA Earthdata regardless of data
-storage location and handles authentication, credentials, and token management behind the
-scenes, enabling researchers to focus more on scientific interpretation and discovery.
-
-The target audience spans Earth system science and its applications, including atmospheric scientists, oceanographers, ecologists, land surface modelers, remote sensing researchers, weather forecasters, disaster response practitioners, civic decision-makers, educators, and application developers. The library is designed to be
-approachable for those new to Python -- with a three-step workflow of `login()`,
-`search_data()`, and `download()` -- while offering sufficient depth for advanced users
-who need direct S3 access, streaming file handles, or virtual dataset construction for
-large-scale analysis.
+The target audience spans Earth science and its applications, from atmospheric
+scientists to disaster response practitioners, educators, and application developers.
+New Python users need only `login()`, `search_data()`, and `download()`; advanced users
+gain direct S3 access, streaming file handles, and virtual datasets.
 
 
 # State of the field
 
-The scholarly contribution of `earthaccess` is the _integration_ of search,
-authentication, and access into a coherent abstraction that masks the heterogeneity of
-NASA Earthdata's infrastructure. No existing tool provides this end-to-end workflow across the full breadth of NASA Earthdata. Rather than reinventing query or filesystem libraries,
-`earthaccess` composes and extends existing open-source tools (`python-cmr` [@python_cmr] for search, `fsspec` [@fsspec] and `s3fs` [@s3fs] for file I/O, and `VirtualiZarr` [@virtualizarr] and `kerchunk` [@kerchunk] for virtual datasets), and contributes the
-NASA-specific domain knowledge (DAAC configurations, credential endpoints,
-authentication flows, and the mapping between HTTPS and direct-S3 access links) that
-binds them into a usable data access layer.
+Existing tools each address part of this workflow, or the full workflow for a subset of
+NASA's data holdings:
 
-Several tools exist for accessing NASA Earth science data, each addressing only part of
-the workflow, or addressing the full workflow for only a subset of NASA's data holdings:
+- **python-cmr** [@python_cmr] wraps the CMR API for search (step 1 above).
+  `earthaccess` builds on it, adding a registry of NASA's DAACs (mapping each to its CMR
+  provider IDs and S3 credential endpoints), cloud-hosting filters, and rich result
+  objects that simplify working with metadata (step 2). `python-cmr` does not handle
+  authentication, download, or cloud access (steps 3 to 5), areas where we observed
+  workshop participants having difficulty.
 
-- **python-cmr** [@python_cmr] handles the search step (step 1 of the workflow in the [Statement of need](#statement-of-need)) by providing a Python wrapper
-  around the CMR API for dataset and granule queries. `earthaccess` builds on
-  `python-cmr`, extending it with a built-in registry of NASA's DAACs (mapping each DAAC to its CMR provider IDs and S3 credential endpoints), cloud-hosting filters,
-  and rich result objects that simplify working with metadata (step 2). However, `python-cmr` does
-  not handle authentication, data download, or cloud access (steps 3–5) -- key areas where we observed workshop participants facing workflow difficulties.
+- **asf_search** [@asf_search] handles search, authentication, and access (steps 1 to 5)
+  but is tailored to synthetic aperture radar (SAR) data, whereas `earthaccess` is
+  mission- and domain-agnostic. The two emerged around the same time from similar
+  challenges.
 
-- **asf_search** [@asf_search] sits between `python-cmr` and `earthaccess` in scope: it focuses
-  on search and discovery but also handles authentication and access (workflow steps
-  1–5). It emerged around the same time as `earthaccess`, from similar access
-  challenges. Unlike `earthaccess`, which is mission- and domain-agnostic, `asf_search`
-  is tailored to synthetic aperture radar (SAR) data, adding domain-specific tooling and
-  functionality.
+- **icepyx** [@icepyx] solves the same general problem for ICESat-2 [@icesat2] data.
+  Established about a year before `earthaccess`, it handles steps 1, 2, and 5 itself and
+  now uses `earthaccess` for authentication.
 
-- **icepyx** [@icepyx] provides a mission-specific solution to the general problem
-  solved by `earthaccess`: search, discovery, authentication, and access to ICESat-2
-  [@icesat2] data products. Established about a year before `earthaccess`, it handles
-  workflow steps 1, 2, and 5 on its own and now leverages `earthaccess` to
-  authenticate when users perform an action that requires logging
-  in.
+- **earthdatalogin** [@earthdatalogin_r] provides complementary authentication and
+  access functionality (steps 3 to 5) for R.
 
-- **earthdatalogin** [@earthdatalogin_r] provides similar authentication and access
-  functionality (steps 3–5) for the R programming ecosystem. The two projects share a
-  common motivation and serve as complementary tools for their respective language
-  communities.
+The scholarly contribution of `earthaccess` is therefore _integration_ across the full
+breadth of NASA Earthdata: it composes `python-cmr`, `fsspec`, `s3fs` [@s3fs],
+`VirtualiZarr`, and `kerchunk` rather than reinventing them, and contributes the
+NASA-specific knowledge (DAAC configurations, credential endpoints, authentication
+flows, and HTTPS-to-S3 link mapping) that binds them into a usable data access layer.
 
 
 # Software design
 
-`earthaccess` is organized into four core components, each encapsulating a distinct
-stage of the data access workflow:
+`earthaccess` mirrors the workflow in four components: **authentication** (EDL
+credentials, redirect-safe HTTP sessions, and renewal of temporary S3 credentials);
+**search** (DAAC-aware `python-cmr` queries returning metadata-preserving result
+objects); **access** (one interface over HTTPS and direct S3 reads, yielding `fsspec`
+file-like objects for libraries such as `xarray` [@xarray] or parallel, fault-tolerant
+downloads); and optional **virtual datasets** (virtual Zarr stores built from DMR++
+sidecar files for lazy, chunk-level reads of HDF5/NetCDF4 data). Because `earthaccess`
+makes no assumptions about file format, it interoperates with the PyData and Pangeo
+ecosystems without format- or mission-specific readers.
 
-- **Authentication**: Manages the lifecycle of NASA Earthdata Login credentials,
-  supporting environment variables, `.netrc` files, and interactive prompts. Once
-  authenticated, the library creates HTTP sessions that safely handle NASA's
-  cross-domain redirects, and it retrieves and renews temporary AWS S3 credentials for
-  direct S3 access.
+Four design decisions shape the library:
 
-- **Search**: Adds DAAC-aware search and access (resolving DAAC names to CMR provider IDs), cloud-hosting
-  detection, and deep-paging support. Query results (powered by `python-cmr`) are wrapped in rich objects that
-  preserve the full metadata response while exposing convenient accessors for data links,
-  spatial footprints, and formatted citations.
-
-- **Access**: Presents a single interface over both access mechanisms -- HTTPS and
-  direct S3 reads -- so that the same user code works from a local workstation or from
-  within AWS, with the mechanism selectable by the user. Files can be opened as
-  `fsspec`-compatible file-like objects for streaming into libraries such as `xarray`
-  [@xarray], or downloaded to disk with parallel, fault-tolerant transfers. Because
-  `earthaccess` returns ordinary Python file-like objects and makes no assumptions about
-  the underlying file format, it interoperates directly with the wider scientific Python
-  ecosystem -- including the PyData and Pangeo tool stacks -- rather than requiring
-  format- or mission-specific readers.
-
-- **Virtual datasets**: Leverages NASA's DMR++ sidecar metadata files [@dmrpp] to
-  construct virtual Zarr stores via `VirtualiZarr` [@virtualizarr] or `kerchunk`
-  [@kerchunk], enabling lazy, chunk-level access to archival HDF5/NetCDF4 data without
-  downloading or reformatting files. For example, a researcher can extract a single
-  variable across thousands of files by reading only the relevant byte ranges from
-  NASA's cloud storage, with minimal local resource usage. These features are available
-  as optional dependencies to keep the core library lightweight.
-
-Several deliberate design decisions shape the library:
-
-**Build on existing libraries.** `earthaccess` composes the existing open-source tools described in the [State of the field](#state-of-the-field) rather than reimplementing their
-functionality. The library's unique contribution is the NASA-specific integration layer
-that binds these tools together. For example, retrieving NASA's TEMPO Level-3 ozone
-product [@tempo_o3tot_l3] directly from the Earthdata Cloud with `boto3` [@boto3], `requests`,
-and `s3fs` requires about two dozen lines of code (excluding imports) to set up
-Earthdata Login authentication, request and periodically refresh temporary S3
-credentials, and serially transfer each granule. The equivalent `earthaccess` workflow
+**Build on existing libraries.** For example, retrieving NASA's TEMPO Level-3 ozone
+product [@tempo_o3tot_l3] from the Earthdata Cloud with `boto3` [@boto3], `requests`,
+and `s3fs` alone takes about two dozen lines (excluding imports) to authenticate,
+refresh S3 credentials, and serially transfer each granule; the `earthaccess` equivalent
 is about four lines (`login()`, `search_data()`, `open()`, and passing the result to
-`xarray`) and additionally handles CMR-based discovery. Because that integration also
-leverages `fsspec` for byte-range access, streaming a single variable across 28 granules
-and computing a summary statistic completed in roughly 45 seconds end-to-end,
-compared with roughly 78 seconds to download all 6.7 GB of those granules serially beforehand (medians
-of three runs on the NASA-Openscapes `us-west-2` JupyterHub). Constructing or reading
-virtual data stores over the same files with `VirtualiZarr` [@virtualizarr], which
-uses precomputed chunk locations (e.g., from DMR++, kerchunk, or icechunk metadata) instead of reading each file's internal HDF5 metadata, can reduce access time further. The same
-pattern applies to other products with large numbers of granules, such as ICESat-2 ATL06 land-ice height
-data [@atl06], and is most pronounced where an analysis touches only a small portion of
-each file.
+`xarray`) and also handles discovery. With `fsspec` byte-range access, streaming one
+variable across 28 granules and computing a summary statistic took roughly 45 seconds
+versus 78 seconds to first download all 6.7 GB serially (medians of three runs on the
+NASA-Openscapes `us-west-2` JupyterHub). Virtual stores built with `VirtualiZarr` from
+precomputed chunk locations (e.g., DMR++, kerchunk, or icechunk metadata) can reduce
+access time further.
 
-**Contribute upstream.** When community discussions surface features
-that belong in a dependency, the project contributes that work upstream rather than
-absorbing it. Advanced CMR query capabilities were developed in `python-cmr` rather than
-duplicated in `earthaccess`, and aspects of DMR++ parsing and multi-file virtual dataset
-functionality were migrated to `VirtualiZarr` where they could benefit the wider
-community. This upstream-first discipline prevents scope creep, reduces maintenance
-burden, and strengthens the broader ecosystem that `earthaccess` depends on.
+**Contribute upstream.** Features that belong in a dependency are developed there:
+advanced CMR queries in `python-cmr`, and parts of DMR++ parsing and multi-file virtual
+datasets in `VirtualiZarr`. This limits scope creep and maintenance burden while
+strengthening the wider ecosystem.
 
-**Infrastructure-agnostic access.** The same user code works whether the computation runs
-in the cloud or on a local workstation, without requiring code changes; users who want
-direct S3 access can request that optimization explicitly. This reflects the reality that researchers
-are at varying stages of cloud adoption.
+**Infrastructure-agnostic access.** The same code works locally or in the cloud,
+reflecting researchers' varying stages of cloud adoption and computing needs:
+`earthaccess` detects when it runs in AWS `us-west-2` and uses direct S3 access there,
+and HTTPS elsewhere. Version 1.0.0 later replaced this detection with an explicit
+opt-in.
 
-**Flat and functional top-level API.** All primary operations are exposed as module-level
-functions (e.g., `earthaccess.login()`, `earthaccess.search_data()`,
-`earthaccess.download()`), minimizing conceptual overhead for new users while keeping
-the underlying object-oriented classes accessible for advanced use cases.
+**Flat, functional top-level API.** Primary operations are module-level functions,
+minimizing conceptual overhead while keeping the underlying classes available to
+advanced users.
 
 
 # Research impact statement
 
-`earthaccess` has established itself as foundational infrastructure for NASA Earth
-science data access. Concrete evidence of its impact includes:
+**Publications.** `earthaccess` has been used in published research on multi-sensor
+drought observations in forests [@andreadis2024] and tidal bore detection with SWOT data
+[@arildsen2025]. Other studies use libraries that depend on `earthaccess` [e.g.,
+@Scheick2025; @Xiahou2026; @Widlansky2025].
 
-**Peer-reviewed publications.** `earthaccess` has been used in published research,
-including studies on multi-sensor drought observations in forested environments
-[@andreadis2024] and tidal bore detection using SWOT satellite data [@arildsen2025].
-Several other research studies and geospatial technology publications utilize libraries
-dependent on `earthaccess` [e.g., @Scheick2025; @Xiahou2026; @Widlansky2025].
+**Community adoption.** At least 300 public GitHub repositories depend on `earthaccess`
+(as of 8 December 2026), including analysis workflows, tutorials, and downstream
+libraries. It is distributed through PyPI and conda-forge and installed in cloud-hosted
+Jupyter environments provided by NASA and partners. For example, `icepack`, a finite
+element library for ice sheet and glacier modeling [@shapero2021], replaced its
+hand-written National Snow and Ice Data Center (NSIDC) DAAC data-fetching routines,
+hard-coded URLs, and custom authentication with `earthaccess` calls.
 
-**Community adoption.** The library is a dependency of over 270 public GitHub repositories
-(as of 28 October 2026), spanning data analysis workflows, Jupyter Notebook tutorials, and
-downstream libraries. It is distributed through both PyPI and conda-forge and
-installed and used in cloud-hosted Jupyter environments provided by NASA and partner
-organizations. As one example of downstream adoption, `icepack` -- a finite element
-library for ice sheet and glacier modeling [@shapero2021] -- replaced its hand-written
-NSIDC DAAC data-fetching routines with `earthaccess` calls, eliminating hard-coded URLs
-and custom authentication logic. Across NASA data access tutorials, `earthaccess` typically replaces tens of lines of setup code in each tutorial with a few function calls, increasing user accessibility and reducing the
-overhead to "get started" working with NASA data.
+**Multi-institutional development.** Contributors span NASA DAACs (including ASDC, ASF,
+GES DISC, LP DAAC, NSIDC DAAC, OB.DAAC, ORNL DAAC, and PO.DAAC), other federal and
+academic institutions (USGS, NOAA, University of New Hampshire, University of Maryland,
+UC Berkeley), private industry (Coiled, Development Seed), and independent contributors.
 
-**Multi-institutional development.** Contributors span NASA's Distributed Active Archive
-Centers (DAACs) (including ASDC, ASF, GES DISC, LP DAAC, NSIDC DAAC, OB.DAAC, ORNL
-DAAC, and PO.DAAC) as well as other federal and academic institutions (USGS, NOAA,
-University of New Hampshire, University of Maryland, UC Berkeley), private industry (Coiled,
-Development Seed), and independent open-source contributors. This breadth reflects both
-the library's relevance across domains and the health of its contributor community.
-
-**Integration with the NASA ecosystem.** `earthaccess` is featured in the official NASA
-Earthdata tools catalog (<https://www.earthdata.nasa.gov/data/tools/earthaccess>) and in
-NASA Earthdata tutorials. It has been presented at multiple large professional
-meetings -- including several American Geophysical Union (AGU) Annual Meetings and Earth
-System Information Partnership (ESIP) meetings -- and was the subject of a NASA ESDS
-Tech Spotlight presentation (see <https://earthaccess.readthedocs.io> homepage for links
-to recent slides and recordings). The documentation includes executable code
-examples demonstrating workflows with ICESat-2, EMIT, TEMPO, SMAP, and other missions,
-providing reproducible entry points for researchers.
+**NASA ecosystem.** `earthaccess` is featured in the NASA Earthdata tools catalog
+(<https://www.earthdata.nasa.gov/data/tools/earthaccess>) and tutorials, and has been
+presented at several American Geophysical Union (AGU) Annual Meetings, Earth Science
+Information Partners (ESIP) meetings, and a NASA ESDS Tech Spotlight (see
+<https://earthaccess.readthedocs.io>).
 
 
 # AI usage disclosure
 
-The `earthaccess` project has adopted a contributor AI policy
-(<https://earthaccess.readthedocs.io/en/latest/contributor/ai-policy/>) that requires
+The project's contributor AI policy
+(<https://earthaccess.readthedocs.io/en/latest/contributor/ai-policy/>) requires
 disclosure of AI assistance, holds contributors responsible for understanding and being
-able to explain any code they submit, and prohibits fully autonomous AI-generated pull
-requests. The version of `earthaccess` described here was developed with minimal generative AI assistance: i.e., only a few contributions, made before the policy was adopted, used GitHub Copilot for code-review suggestions, changelog text, and CI configuration. Subsequent development may use AI tools under the terms of that policy.
+able to explain code they submit, and prohibits fully autonomous AI-generated pull
+requests. The version described here was developed with minimal generative AI
+assistance: a few contributions, made before the policy was adopted, used GitHub Copilot
+for code-review suggestions, changelog text, and CI configuration.
 
-Preparation of this manuscript was assisted by Claude (Sonnet 4.6, Opus 4.6, Opus 5, and Opus 5.5;
-Anthropic) using the repository source code,
-documentation, commit history, and project metadata as context. Assistance was used for
-manuscript drafting and editorial revision. All content was reviewed, revised, and
-verified for accuracy by the authors, who bear full responsibility for the submitted
-work.
+Claude (Sonnet 4.6, Opus 4.6, Opus 5, and Opus 5.5; Anthropic) assisted with drafting
+and editorial revision of this manuscript, using the repository source code,
+documentation, commit history, and project metadata as context. The authors reviewed,
+revised, and verified all content and bear full responsibility for the submitted work.
 
 
 # Acknowledgements
 
-The development of `earthaccess` was supported by NASA's Earth Science Data Systems
-(ESDS) program through the NASA Openscapes project (NASA award #20-TWSC20-2-0003
-“Openscapes: Enabling a new era of science on the cloud, in response to the 2020 NASA
-ROSES Element E2”, Julie Lowndes and Erin Robinson). We thank NASA Openscapes for the
-community workshops, collaborative working environment, and people-first approach that
-have motivated and continue to support this work. We are grateful to the National Snow
-and Ice Data Center (NSIDC) for hosting the repository during its initial development
-and to all contributors who have shaped `earthaccess` through contributing code,
-documentation, issue reports, and community engagement. People
-contribute to `earthaccess` as adopters and developers as part of their jobs across the
-NASA ecosystem as well as outside of it, which is critical to making this
-shared resource successful. We appreciate everyone who advocates for and uses approved
-time to make this possible. We also thank Allison Horst for the `earthaccess` artwork
-and Daniel Kaufman for leading the preparation of this submission.
+`earthaccess` was supported by NASA's Earth Science Data Systems (ESDS) program through
+the NASA Openscapes project (NASA award #20-TWSC20-2-0003 “Openscapes: Enabling a new
+era of science on the cloud, in response to the 2020 NASA ROSES Element E2”, Julie
+Lowndes and Erin Robinson). We thank NASA Openscapes for the workshops and people-first
+approach that motivated this work; NSIDC for hosting the repository during its initial
+development; all contributors, many working on `earthaccess` as part of their jobs
+within and beyond NASA, and those who advocate for that time; Allison Horst for the
+`earthaccess` artwork; and Daniel Kaufman for leading this submission.
 
 
 # References
