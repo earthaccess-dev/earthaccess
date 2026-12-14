@@ -53,3 +53,8 @@ def test_get_fsspec_https_session_uses_store_after_login(monkeypatch):
     monkeypatch.setattr(earthaccess, "__store__", store, raising=False)
 
     assert earthaccess.get_fsspec_https_session() is store.get_fsspec_session()
+
+
+def test_login_rejects_unknown_strategy():
+    with pytest.raises(ValueError, match="netcr"):
+        earthaccess.login(strategy="netcr")
