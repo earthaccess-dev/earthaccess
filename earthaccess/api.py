@@ -561,6 +561,9 @@ def get_s3_credentials(
 
     Returns:
         a dictionary with S3 credentials for the DAAC or provider
+
+    Raises:
+        LoginRequired: You have not logged in with `earthaccess.login()`.
     """
     daac = _normalize_location(daac)
     provider = _normalize_location(provider)
@@ -712,13 +715,16 @@ def get_s3_filesystem(
     return session
 
 
-def get_edl_token() -> str:
+def get_edl_token() -> Mapping[str, str]:
     """Returns the current token used for EDL.
 
     Returns:
         EDL token
+
+    Raises:
+        LoginRequired: You have not logged in with `earthaccess.login()`.
     """
-    return earthaccess.__auth__.token
+    return earthaccess.__auth__.require_token()
 
 
 def auth_environ() -> dict[str, str]:

@@ -115,6 +115,7 @@ def virtualize(  # noqa: PLR0913
         ValueError: If ``len(granules) > 1`` and ``concat_dim`` is ``None``.
         ValueError: If ``parser`` is an unrecognised string.
         ValueError: If the granules come from more than one provider.
+        LoginRequired: You have not logged in with `earthaccess.login()`.
         ImportError: If ``earthaccess[virtualizarr]`` is not installed.
 
     Examples:

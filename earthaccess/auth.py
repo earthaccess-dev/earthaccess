@@ -22,7 +22,11 @@ from tinynetrc import Netrc
 from typing_extensions import deprecated
 
 from earthaccess.daac import DAACS
-from earthaccess.exceptions import LoginAttemptFailure, LoginStrategyUnavailable
+from earthaccess.exceptions import (
+    LoginAttemptFailure,
+    LoginRequired,
+    LoginStrategyUnavailable,
+)
 from earthaccess.system import PROD, System
 
 try:
@@ -184,6 +188,13 @@ class Auth:
         """
         return self.authenticated
 
+    def require_token(self) -> Mapping[str, str]:
+        """Return the EDL token, or raise `LoginRequired` if you have not logged in."""
+        if self.token is None:
+            msg = "You must call `earthaccess.login()` first."
+            raise LoginRequired(msg)
+        return self.token
+
     def get_s3_credentials(
         self,
         daac: str | None = None,
@@ -201,10 +212,11 @@ class Auth:
 
         Returns:
             A Python dictionary with the temporary AWS S3 credentials.
+
+        Raises:
+            LoginRequired: You have not logged in with `earthaccess.login()`.
         """
-        if not self.authenticated:
-            logger.info("We need to authenticate with EDL first")
-            return {}
+        self.require_token()
 
         auth_url = endpoint or self._get_cloud_auth_url(
             daac_shortname=daac,
