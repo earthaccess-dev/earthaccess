@@ -106,14 +106,6 @@ def _require_store() -> Store:
     return store
 
 
-def _require_auth() -> Auth:
-    """Return the authenticated `Auth`, or raise `LoginRequired`."""
-    if not (auth := earthaccess.__auth__).authenticated:
-        msg = "You must call `earthaccess.login()` first."
-        raise LoginRequired(msg)
-    return auth
-
-
 def search_datasets(count: int = -1, **kwargs: Any) -> CollectionResults:
     """Search datasets (collections) using NASA's CMR.
 
@@ -557,13 +549,12 @@ def get_s3_credentials(
     Raises:
         LoginRequired: You have not logged in with `earthaccess.login()`.
     """
-    auth = _require_auth()
     daac = _normalize_location(daac)
     provider = _normalize_location(provider)
     if results is not None:
         endpoint = results[0].get_s3_credentials_endpoint()
-        return auth.get_s3_credentials(endpoint=endpoint)
-    return auth.get_s3_credentials(daac=daac, provider=provider)
+        return earthaccess.__auth__.get_s3_credentials(endpoint=endpoint)
+    return earthaccess.__auth__.get_s3_credentials(daac=daac, provider=provider)
 
 
 def collection_query() -> CollectionQuery:
@@ -708,7 +699,7 @@ def get_s3_filesystem(
     return session
 
 
-def get_edl_token() -> Mapping[str, str] | None:
+def get_edl_token() -> Mapping[str, str]:
     """Returns the current token used for EDL.
 
     Returns:
@@ -717,7 +708,7 @@ def get_edl_token() -> Mapping[str, str] | None:
     Raises:
         LoginRequired: You have not logged in with `earthaccess.login()`.
     """
-    return _require_auth().token
+    return earthaccess.__auth__.require_token()
 
 
 def auth_environ() -> dict[str, str]:

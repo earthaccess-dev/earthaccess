@@ -7,7 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-### Breaking changes
+### Fixed
 
 - `virtualize()` now raises `earthaccess.exceptions.LoginRequired` when you
   have not called `earthaccess.login()`, instead of `ValueError`. Catch
@@ -16,8 +16,6 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   ([#1516](https://github.com/earthaccess-dev/earthaccess/issues/1516),
   [#1523](https://github.com/earthaccess-dev/earthaccess/pull/1523))
   ([@Marrrco7](https://github.com/Marrrco7))
-
-### Fixed
 
 - `get_s3_credentials()` and `get_edl_token()` now raise
   `earthaccess.exceptions.LoginRequired` when you have not called
