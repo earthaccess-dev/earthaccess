@@ -107,10 +107,9 @@ bibliography: paper.bib
 # Summary
 
 `earthaccess` is an open-source Python library that simplifies discovery,
-authentication, and access of NASA Earth science data. NASA's Earth Science Data and
-Information System Project distributes over 100 petabytes of satellite imagery, climate
-records, atmospheric measurements, and other geospatial data across 11 Distributed
-Active Archive Centers (DAACs) [@nasa_earthdata; @nasa_esds_data_metrics]. With a few
+authentication, and access of NASA's Earth science data archive, containing
+over 100 petabytes of satellite imagery, climate records, atmospheric measurements,
+and other geospatial data [@nasa_earthdata; @nasa_esds_data_metrics]. With a few
 lines of code, `earthaccess` authenticates with NASA's Earthdata Login (EDL)
 [@nasa_edl], searches NASA's Common Metadata Repository (CMR) [@nasa_cmr], and retrieves
 data by HTTPS download or direct Amazon Web Services (AWS) S3 access. It can also stream
@@ -144,7 +143,7 @@ project, addresses this gap with a uniform interface regardless of where data ar
 stored, handling authentication, credentials, and tokens behind the scenes.
 
 The target audience spans Earth science and its applications, from atmospheric
-scientists to disaster response practitioners, educators, and application developers.
+scientists to educators, application developers, and disaster response practitioners.
 New Python users need only `login()`, `search_data()`, and `download()`; advanced users
 gain direct S3 access, streaming file handles, and virtual datasets.
 
