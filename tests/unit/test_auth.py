@@ -112,3 +112,11 @@ class TestCreateAuth(unittest.TestCase):
             auth.login(strategy="interactive")
 
         self.assertEqual(auth.authenticated, False)
+
+
+def test_auth_login_rejects_unknown_strategy():
+    auth = Auth()
+    with pytest.raises(ValueError, match="netcr"):
+        auth.login(strategy="netcr")
+
+    assert auth.authenticated is False

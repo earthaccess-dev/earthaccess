@@ -2,7 +2,7 @@ import json
 import logging
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, get_args
 
 import requests
 import s3fs
@@ -20,7 +20,7 @@ from earthaccess.exceptions import (
 )
 from earthaccess.services import DataServicesQuery
 
-from .auth import Auth
+from .auth import Auth, AuthStrategy
 from .results import CollectionResults, DataGranule, GranuleResults
 from .search import (
     CollectionQuery,
@@ -31,6 +31,9 @@ from .search import (
 from .store import Store
 from .system import PROD, System
 from .utils import _validation as validate
+
+LoginStrategy = Literal["all", AuthStrategy]
+"""Login strategies that `earthaccess.login` accepts."""
 
 logger = logging.getLogger(__name__)
 
@@ -346,7 +349,7 @@ def search_services(count: int = -1, **kwargs: Any) -> list[Any]:
 
 
 def login(
-    strategy: str = "all",
+    strategy: LoginStrategy = "all",
     persist: bool = False,  # noqa: FBT001, FBT002
     system: System = PROD,
 ) -> Auth:
@@ -380,9 +383,15 @@ def login(
         An instance of Auth.
 
     Raises:
+        ValueError: If `strategy` is not one of the supported strategies.
         LoginAttemptFailure: If the NASA Earthdata Login service rejects
             credentials.
     """
+    if strategy not in get_args(LoginStrategy):
+        expected = ", ".join(map(repr, get_args(LoginStrategy)))
+        msg = f"Unknown login strategy {strategy!r}; expected one of {expected}."
+        raise ValueError(msg)
+
     # Set the underlying Auth object's earthdata system,
     # before triggering the getattr function for `__auth__`.
     earthaccess._auth._set_earthdata_system(system)  # noqa: SLF001
@@ -552,6 +561,9 @@ def get_s3_credentials(
 
     Returns:
         a dictionary with S3 credentials for the DAAC or provider
+
+    Raises:
+        LoginRequired: You have not logged in with `earthaccess.login()`.
     """
     daac = _normalize_location(daac)
     provider = _normalize_location(provider)
@@ -703,13 +715,16 @@ def get_s3_filesystem(
     return session
 
 
-def get_edl_token() -> str:
+def get_edl_token() -> Mapping[str, str]:
     """Returns the current token used for EDL.
 
     Returns:
         EDL token
+
+    Raises:
+        LoginRequired: You have not logged in with `earthaccess.login()`.
     """
-    return earthaccess.__auth__.token
+    return earthaccess.__auth__.require_token()
 
 
 def auth_environ() -> dict[str, str]:

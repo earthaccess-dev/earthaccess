@@ -73,7 +73,7 @@ earthaccess.login()
 
 ### Step 2: Search for data
 
-As an example, we'll search for the "ATLAS/ICESat-2 L3A Land Ice Height", or ATL06, dataset from the NASA [ICESat-2](https://nsidc.org/data/icesat-2) mission.
+As an example, we'll search for the "ATLAS/ICESat-2 L3A Land Ice Height", or ATL06, dataset from the NASA [ICESat-2](https://www.earthdata.nasa.gov/data/platforms/space-based-platforms/icesat-2) mission.
 
 
 ```python

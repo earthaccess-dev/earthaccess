@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 
 import earthaccess
 from earthaccess._access import normalize_access
+from earthaccess.exceptions import LoginRequired
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -109,7 +110,7 @@ def build_obstore_registry(
         A configured ``ObjectStoreRegistry``.
 
     Raises:
-        ValueError: If the user is not authenticated.
+        LoginRequired: You have not logged in with `earthaccess.login()`.
         ValueError: If ``access="s3"`` and no S3 credentials endpoint can
             be resolved.
         ImportError: If ``earthaccess[virtualizarr]`` is not installed.
@@ -136,7 +137,7 @@ def build_obstore_registry(
         msg = (
             "You must be logged in to use virtualize(). Call earthaccess.login() first."
         )
-        raise ValueError(msg)
+        raise LoginRequired(msg)
     token: str = edl_token["access_token"]
 
     if canonical_access == "s3":

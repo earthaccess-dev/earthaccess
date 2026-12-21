@@ -39,6 +39,26 @@ def test_raises_clear_error_without_login(monkeypatch, function):
         function()
 
 
+@pytest.mark.parametrize(
+    "function",
+    [
+        pytest.param(
+            lambda: earthaccess.get_s3_credentials(daac="NSIDC"),
+            id="get_s3_credentials",
+        ),
+        pytest.param(
+            earthaccess.get_edl_token,
+            id="get_edl_token",
+        ),
+    ],
+)
+def test_auth_functions_raise_clear_error_without_login(monkeypatch, function):
+    monkeypatch.setattr(earthaccess, "__auth__", earthaccess.Auth(), raising=False)
+
+    with pytest.raises(LoginRequired, match=r"earthaccess\.login\(\)"):
+        function()
+
+
 def test_download_uses_store_after_login(monkeypatch, tmp_path):
     store = MagicMock()
     store.get.return_value = [tmp_path / "granule.nc"]
@@ -53,3 +73,8 @@ def test_get_fsspec_https_session_uses_store_after_login(monkeypatch):
     monkeypatch.setattr(earthaccess, "__store__", store, raising=False)
 
     assert earthaccess.get_fsspec_https_session() is store.get_fsspec_session()
+
+
+def test_login_rejects_unknown_strategy():
+    with pytest.raises(ValueError, match="netcr"):
+        earthaccess.login(strategy="netcr")

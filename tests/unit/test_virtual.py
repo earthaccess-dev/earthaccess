@@ -14,7 +14,9 @@ from __future__ import annotations
 from typing import cast
 from unittest.mock import MagicMock, patch
 
+import earthaccess
 import pytest
+from earthaccess.exceptions import LoginRequired
 from earthaccess.results import DataCollection, DataGranule
 from earthaccess.virtual._credentials import (
     get_granule_credentials_endpoint_and_region,
@@ -407,6 +409,20 @@ def test_virtualize_raises_for_missing_requested_access_links() -> None:
 
     with pytest.raises(ValueError, match="no s3 data links"):
         virtualize([granule], access="s3")
+
+
+@pytest.mark.parametrize(
+    "access",
+    [
+        pytest.param("https", id="https"),
+        pytest.param("s3", id="s3"),
+    ],
+)
+def test_virtualize_raises_login_required_without_login(monkeypatch, access) -> None:
+    monkeypatch.setattr(earthaccess, "__auth__", earthaccess.Auth(), raising=False)
+
+    with pytest.raises(LoginRequired, match=r"earthaccess\.login\(\)"):
+        virtualize(_make_granules(), access=access)
 
 
 def _make_kerchunk_granule() -> DataGranule:
