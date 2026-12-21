@@ -150,10 +150,16 @@ gain direct S3 access, streaming file handles, and virtual datasets.
 
 # State of the field
 
-Existing tools each address part of this workflow, or the full workflow for a subset of
-NASA's data holdings:
+The scholarly contribution of `earthaccess` is _integration_ across the full breadth of
+NASA Earthdata: it composes `python-cmr` [@python_cmr], `fsspec`, `s3fs` [@s3fs],
+`VirtualiZarr`, and `kerchunk` rather than reinventing them, and contributes the
+NASA-specific knowledge (DAAC configurations, credential endpoints, authentication
+flows, and HTTPS-to-S3 link mapping) that binds them into a usable data access layer.
 
-- **python-cmr** [@python_cmr] wraps the CMR API for search (step 1 above).
+Other tools cover only part of the five-step workflow above, or only a subset of NASA's
+data:
+
+- **python-cmr** wraps the CMR API for search (step 1 above).
   `earthaccess` builds on it, adding a registry of NASA's DAACs (mapping each to its CMR
   provider IDs and S3 credential endpoints), cloud-hosting filters, and rich result
   objects that simplify working with metadata (step 2). `python-cmr` does not handle
@@ -171,12 +177,6 @@ NASA's data holdings:
 
 - **earthdatalogin** [@earthdatalogin_r] provides complementary authentication and
   access functionality (steps 3 to 5) for R.
-
-The scholarly contribution of `earthaccess` is therefore _integration_ across the full
-breadth of NASA Earthdata: it composes `python-cmr`, `fsspec`, `s3fs` [@s3fs],
-`VirtualiZarr`, and `kerchunk` rather than reinventing them, and contributes the
-NASA-specific knowledge (DAAC configurations, credential endpoints, authentication
-flows, and HTTPS-to-S3 link mapping) that binds them into a usable data access layer.
 
 
 # Software design
