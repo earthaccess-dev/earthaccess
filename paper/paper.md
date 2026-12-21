@@ -106,6 +106,8 @@ bibliography: paper.bib
 
 # Summary
 
+![earthaccess hex logo](../logo.png){ width=200px }\
+
 `earthaccess` is an open-source Python library that simplifies discovery,
 authentication, and access of NASA's Earth science data archive, containing
 over 100 petabytes of satellite imagery, climate records, atmospheric measurements,
