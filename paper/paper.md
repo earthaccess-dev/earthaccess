@@ -129,8 +129,8 @@ maintaining authenticated sessions that handle cross-domain redirects; (4) obtai
 renewing temporary AWS S3 credentials when computing in the same AWS region as the data;
 and (5) downloading the data over HTTPS, streaming it from S3, or passing it to a
 third-party package for customization services. Each step requires knowledge of a
-different API and invites error, and DAAC-specific configurations compound the
-challenge.
+different API, and configurations specific to individual Distributed Active Archive
+Centers (DAACs) add further complexity and room for error.
 
 NASA's Earthdata Cloud added a choice between downloading over the public internet and
 direct S3 access from within the same AWS region (`us-west-2`), which offers higher
