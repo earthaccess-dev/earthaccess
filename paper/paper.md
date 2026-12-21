@@ -136,8 +136,8 @@ NASA's Earthdata Cloud added a choice between downloading over the public intern
 direct S3 access from within the same AWS region (`us-west-2`), which offers higher
 throughput and avoids egress costs. Both use HTTP, differing in how requests are routed
 and billed, and may be mixed in one workflow. NASA Openscapes workshops
-[@nasa_openscapes; @lowndes2019] made the need for simpler tools evident, while
-developers supporting these communities were writing the same access code across many
+[@nasa_openscapes; @lowndes2019] exposed the need for simpler tools; meanwhile,
+developers supporting user communities were writing the same access code across many
 applications and repairing each copy whenever CMR changed. `earthaccess`, a community
 project, addresses this gap with a uniform interface regardless of where data are
 stored, handling authentication, credentials, and tokens behind the scenes.
