@@ -182,7 +182,7 @@ flows, and HTTPS-to-S3 link mapping) that binds them into a usable data access l
 
 # Software design
 
-`earthaccess` mirrors the workflow in four components: **authentication** (EDL
+`earthaccess` streamlines four data workflow components: **authentication** (EDL
 credentials, redirect-safe HTTP sessions, and renewal of temporary S3 credentials);
 **search** (DAAC-aware `python-cmr` queries returning metadata-preserving result
 objects); **access** (one interface over HTTPS and direct S3 reads, yielding `fsspec`
