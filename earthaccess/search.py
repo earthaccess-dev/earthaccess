@@ -823,7 +823,7 @@ class DataGranulesQuery(GranuleQuery):
 
     def _valid_state(self) -> bool:
         # spatial params must be paired with a collection limiting parameter
-        spatial_keys = ["point", "polygon", "bounding_box", "line"]
+        spatial_keys = ["point", "polygon", "bounding_box", "line", "circle"]
         collection_keys = ["short_name", "entry_title", "concept_id"]
         return not any(key in self.params for key in spatial_keys) or any(
             key in self.params for key in collection_keys
