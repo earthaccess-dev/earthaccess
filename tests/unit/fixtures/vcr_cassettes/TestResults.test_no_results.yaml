@@ -516,4 +516,66 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Connection:
+      - keep-alive
+    method: GET
+    uri: https://cmr.earthdata.nasa.gov/search/collections.umm_json?page_size=20&short_name=OPERA_L3_DSWX-HLS_V1_1.0
+  response:
+    body:
+      string: '{"hits": 0, "took": 6, "items": []}'
+    headers:
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '30'
+      Content-Type:
+      - application/vnd.nasa.cmr.umm_results+json;version=1.18.7; charset=utf-8
+      Date:
+      - Mon, 28 Dec 2026 20:22:06 GMT
+      Server:
+      - ServerTokens ProductOnly
+      Via:
+      - 1.1 595c26368a4c8eede29e4b5da7206efc.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - TrB9c8pZejdMoDLWQOVrQCDzxIhXIlHl9ljm4MmuKcy9j9ZPbAIYCQ==
+      X-Amz-Cf-Pop:
+      - ORD58-P1
+      X-Cache:
+      - Miss from cloudfront
+      X-Request-Id:
+      - TrB9c8pZejdMoDLWQOVrQCDzxIhXIlHl9ljm4MmuKcy9j9ZPbAIYCQ==
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - CMR-Hits, CMR-Request-Id, X-Request-Id, CMR-Scroll-Id, CMR-Search-After, CMR-Timed-Out,
+        CMR-Shapefile-Original-Point-Count, CMR-Shapefile-Simplified-Point-Count
+      cmr-hits:
+      - '0'
+      cmr-request-id:
+      - c85d2ece-6425-45ca-ac4d-911d0cd002f0
+      - c85d2ece-6425-45ca-ac4d-911d0cd002f0
+      cmr-took:
+      - '7'
+      content-md5:
+      - 0206ad0cbbe2f364002d4c926fc62c45
+      content-sha1:
+      - a3f0446627bbc85f29da8e6f6aaaaf1f0c1be5b4
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Accept-Encoding
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - SAMEORIGIN
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
 version: 1

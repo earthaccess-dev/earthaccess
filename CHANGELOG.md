@@ -7,6 +7,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- `search_data()` now warns when it finds nothing because you used a spatial
+  filter, such as `bounding_box`, on a collection whose granules have no spatial
+  metadata.
+  ([#1314](https://github.com/earthaccess-dev/earthaccess/issues/1314))
+
 ### Fixed
 
 - `virtualize()` now raises `earthaccess.exceptions.LoginRequired` when you
