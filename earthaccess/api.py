@@ -1,5 +1,6 @@
 import json
 import logging
+import warnings
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal, get_args
@@ -36,6 +37,9 @@ LoginStrategy = Literal["all", AuthStrategy]
 """Login strategies that `earthaccess.login` accepts."""
 
 logger = logging.getLogger(__name__)
+
+_MAX_COLLECTIONS_TO_CHECK = 20
+"""Most collections to look up when explaining why a granule search found nothing."""
 
 
 def status(system: System = PROD, raise_on_outage: bool = False) -> dict[str, str]:  # noqa: FBT001, FBT002
@@ -288,6 +292,10 @@ def search_data(count: int = -1, **kwargs: Any) -> GranuleResults:
     Raises:
         RuntimeError: The CMR query failed.
 
+    Warns:
+        UserWarning: Nothing was found because the search used a spatial filter, such
+            as `bounding_box`, on a collection whose granules have no spatial metadata.
+
     Examples:
         ```python
         granules = earthaccess.search_data(
@@ -311,6 +319,8 @@ def search_data(count: int = -1, **kwargs: Any) -> GranuleResults:
         query = DataGranulesQuery().parameters(**kwargs)
     granules_found = query.hits()
     logger.info("Granules found: %s", granules_found)
+    if granules_found == 0:
+        _warn_if_no_spatial_collections(query)
     items = query.get(count) if count > 0 else query.get_all()
     return GranuleResults(
         items,
@@ -318,6 +328,58 @@ def search_data(count: int = -1, **kwargs: Any) -> GranuleResults:
         query_options=query.options,
         hits=granules_found,
     )
+
+
+def _warn_if_no_spatial_collections(query: DataGranulesQuery) -> None:
+    """Warn if a spatial filter is why a granule search found nothing.
+
+    Some collections, such as solar irradiance measurements, have granules with no
+    spatial metadata. CMR never matches those granules when given a spatial filter.
+
+    Parameters:
+        query: A granule query that found no granules.
+    """
+    spatial_filters = [
+        key
+        for key in ("bounding_box", "polygon", "point", "line", "circle")
+        if key in query.params
+    ]
+    collection_filters = {
+        key: query.params[key]
+        for key in ("short_name", "version", "entry_title", "provider", "concept_id")
+        if key in query.params
+    }
+    if not spatial_filters or not collection_filters:
+        return
+
+    auth = earthaccess.__auth__
+    collection_query = DataCollectionsQuery(auth=auth if auth.authenticated else None)
+    collection_query.params.update(collection_filters)
+
+    try:
+        collections = collection_query.get(_MAX_COLLECTIONS_TO_CHECK)
+    except (RuntimeError, requests.exceptions.RequestException) as e:
+        # This lookup only explains an empty result, so it must not fail the search.
+        logger.debug("Could not check collections for spatial metadata: %s", e)
+        return
+
+    # If any collection supports spatial search, the filter may simply not overlap it.
+    if not collections or not all(
+        (collection["umm"].get("SpatialExtent") or {}).get(
+            "GranuleSpatialRepresentation"
+        )
+        == "NO_SPATIAL"
+        for collection in collections
+    ):
+        return
+
+    names = sorted({collection["umm"]["ShortName"] for collection in collections})
+    msg = (
+        f"No granules found: the granules in {', '.join(names)} have no spatial "
+        f"metadata, so they never match a spatial filter. Try searching again "
+        f"without: {', '.join(spatial_filters)}."
+    )
+    warnings.warn(msg, UserWarning, stacklevel=3)
 
 
 def search_services(count: int = -1, **kwargs: Any) -> list[Any]:
