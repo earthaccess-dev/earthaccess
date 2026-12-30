@@ -17,7 +17,7 @@ from ._access import AccessType, normalize_access
 
 if TYPE_CHECKING:
     import geopandas as gpd
-from .formatters import _repr_granule_html
+from .formatters import _repr_collection_html, _repr_granule_html
 from .services import DataServicesQuery
 
 
@@ -209,7 +209,7 @@ class DataCollection(CustomDict):
 
     @property
     def summary(self) -> dict[str, Any]:
-        """Summary containing short_name, concept-id, file-type, and cloud-info (if cloud-hosted).
+        """Summary containing the title, short name, DOI, concept ID, and access details.
 
         Returns:
             A summary of the collection metadata.
@@ -217,10 +217,12 @@ class DataCollection(CustomDict):
         # we can print only the concept-id
         summary_dict: dict[str, Any]
         summary_dict = {
+            "title": self.get_umm("EntryTitle"),
             "short-name": self.get_umm("ShortName"),
             "concept-id": self.concept_id,
             "version": self.version,
             "file-type": self.data_type,
+            "doi": self.doi,
             "get-data": self.data_links,
         }
         if "Region" in self.s3_bucket:
@@ -361,6 +363,10 @@ class DataCollection(CustomDict):
             indent=2,
             separators=(",", ": "),
         )
+
+    def _repr_html_(self) -> str:
+        """Return a compact HTML summary for rich notebook display."""
+        return _repr_collection_html(self)
 
     @property
     def __geo_interface__(self) -> dict[str, object]:
