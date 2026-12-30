@@ -52,7 +52,7 @@ def _repr_collection_html(collection: Any) -> str:
     ]
     table_rows = []
     for label, value in rows:
-        if value is None or value == "" or value == [] or value == {}:
+        if value is None or value in ("", [], {}):
             continue
         rendered_value = (
             value
