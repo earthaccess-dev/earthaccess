@@ -65,15 +65,13 @@ def _repr_collection_html(collection: Any) -> str:
         )
         table_rows.append(
             "<tr>"
-            f"<th scope=\"row\">{html.escape(label)}</th>"
+            f'<th scope="row">{html.escape(label)}</th>'
             f"<td>{rendered_value}</td>"
             "</tr>"
         )
 
-    metadata = html.escape(
-        json.dumps(dict(collection), ensure_ascii=False, indent=2)
-    )
-    return f'''
+    metadata = html.escape(json.dumps(dict(collection), ensure_ascii=False, indent=2))
+    return f"""
     {css_inline}
     <div class="bootstrap">
       <div class="container-fluid border">
@@ -89,7 +87,7 @@ def _repr_collection_html(collection: Any) -> str:
         </details>
       </div>
     </div>
-    '''
+    """
 
 
 def _repr_granule_html(granule: Any) -> str:
