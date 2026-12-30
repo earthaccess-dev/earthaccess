@@ -283,6 +283,98 @@ class TestResults(VCRTestCase):
             first_request = False
 
 
+def test_collection_summary_includes_title_and_doi():
+    collection = DataCollection(
+        {
+            "meta": {
+                "concept-id": "C123-PROV",
+                "granule-count": 42,
+                "provider-id": "PROV",
+            },
+            "umm": {
+                "EntryTitle": "A study of Earth and oceans",
+                "ShortName": "EARTH_OCEAN",
+                "Version": "2",
+                "DOI": {"DOI": "10.1234/example"},
+                "RelatedUrls": [
+                    {"Type": "GET DATA", "URL": "https://data.example/granule.nc"}
+                ],
+                "DirectDistributionInformation": {"Region": "us-west-2"},
+            },
+        },
+    )
+
+    assert collection.summary["title"] == "A study of Earth and oceans"
+    assert collection.summary["doi"] == "10.1234/example"
+    assert collection.summary["get-data"] == ["https://data.example/granule.nc"]
+    assert collection.summary["cloud-info"] == {"Region": "us-west-2"}
+
+
+def test_collection_html_repr_shows_summary_and_expandable_metadata():
+    collection = DataCollection(
+        {
+            "meta": {
+                "concept-id": "C123-PROV",
+                "granule-count": 42,
+                "provider-id": "PROV",
+            },
+            "umm": {
+                "EntryTitle": "Earth & ocean <script>alert(1)</script>",
+                "ShortName": "EARTH_OCEAN",
+                "Version": "2",
+                "DOI": {"DOI": "doi:10.1234/example"},
+            },
+        },
+    )
+
+    rendered = collection._repr_html_()
+
+    assert "Earth &amp; ocean &lt;script&gt;alert(1)&lt;/script&gt;" in rendered
+    assert "EARTH_OCEAN" in rendered
+    assert "C123-PROV" in rendered
+    assert "42" in rendered
+    assert '<a href="https://doi.org/10.1234/example"' in rendered
+    assert "Full collection metadata" in rendered
+    assert "&quot;EntryTitle&quot;" in rendered
+    assert "<script>alert(1)</script>" not in rendered
+
+
+def test_collection_html_repr_handles_filtered_collection_views():
+    collection = DataCollection(
+        {
+            "meta": {"concept-id": "C123-PROV"},
+            "umm": {
+                "EntryTitle": "Filtered collection title",
+                "ShortName": "FILTERED",
+                "Version": "1",
+            },
+        },
+        fields=["basic"],
+    )
+
+    rendered = collection._repr_html_()
+
+    assert "Filtered collection title" in rendered
+    assert "&quot;EntryTitle&quot;" in rendered
+
+
+def test_collection_html_repr_does_not_link_non_doi_values():
+    collection = DataCollection(
+        {
+            "meta": {"concept-id": "C123-PROV"},
+            "umm": {
+                "EntryTitle": "Example collection",
+                "DOI": {"DOI": "javascript:alert(1)"},
+            },
+        },
+    )
+
+    rendered = collection._repr_html_()
+
+    assert "javascript:alert(1)" in rendered
+    assert 'href="javascript:' not in rendered
+
+
 def test_get_doi_returns_doi_when_present():
     collection = DataCollection(
         {"umm": {"DOI": {"DOI": "doi:10.16904/envidat.lwf.34"}}, "meta": {}},

@@ -7,6 +7,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- Collection summaries now include the human-readable entry title and DOI. Jupyter
+  displays collections as a compact HTML table with a link to the DOI and expandable
+  full metadata. ([#1379](https://github.com/earthaccess-dev/earthaccess/issues/1379),
+  [#1380](https://github.com/earthaccess-dev/earthaccess/issues/1380))
+
 ### Fixed
 
 - `virtualize()` now raises `earthaccess.exceptions.LoginRequired` when you
