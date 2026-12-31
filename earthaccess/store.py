@@ -648,6 +648,7 @@ class Store:
         return self._open_urls_https(
             url_mapping,
             pqdm_kwargs=pqdm_kwargs,
+            open_kwargs=open_kwargs,
         )
 
     def get(  # noqa: PLR0913

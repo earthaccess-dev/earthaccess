@@ -9,6 +9,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- `earthaccess.open()` now passes `open_kwargs` to fsspec when opening a
+  list of HTTPS URLs. ([#1531](https://github.com/earthaccess-dev/earthaccess/issues/1531))
+  ([@PMN123](https://github.com/PMN123))
+
 - `virtualize()` now raises `earthaccess.exceptions.LoginRequired` when you
   have not called `earthaccess.login()`, instead of `ValueError`. Catch
   `LoginRequired` (or `RuntimeError`, which it subclasses) in place of
