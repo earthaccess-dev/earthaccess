@@ -655,6 +655,19 @@ def test_open_s3_url_without_provider_raises():
         store.open(["s3://bucket/file.nc"])
 
 
+def test_open_https_urls_passes_open_kwargs_to_fsspec():
+    store = Store.__new__(Store)
+    store.auth = MagicMock()
+    fs = MagicMock()
+    fs.info.return_value = {"size": 8192}
+    store.get_fsspec_session = MagicMock(return_value=fs)
+    url = "https://example.com/file.nc"
+
+    store.open([url], open_kwargs={"cache_type": "readahead", "block_size": 1024})
+
+    fs.open.assert_called_once_with(url, cache_type="readahead", block_size=1024)
+
+
 def test_open_https_does_not_request_s3_credentials(monkeypatch):
     granule = _make_granule(https=["https://example.com/file.nc"])
     store = Store.__new__(Store)
