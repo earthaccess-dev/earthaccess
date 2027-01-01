@@ -142,7 +142,7 @@ docs = [
   # docstring examples (HtmlFormatter receives filename=None and pygments
   # calls html.escape() on it -> AttributeError). Keep pygments below 2.20
   # so the docs build works identically across uv and conda environments.
-  "pygments >=2.11.1,<2.20",
+  "pygments >=2.11.1,<2.22",
   "xarray",
   "h5netcdf",
   "matplotlib >=3.3",
